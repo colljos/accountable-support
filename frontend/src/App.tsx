@@ -1,10 +1,14 @@
 import { NavLink, Navigate, Route, Routes, useMatch } from "react-router-dom";
+import ArticlePage from "./pages/ArticlePage";
+import KnowledgeBase from "./pages/KnowledgeBase";
 import Satisfaction from "./pages/Satisfaction";
 import TicketDetail from "./pages/TicketDetail";
 import TicketList from "./pages/TicketList";
 
 // Each feature adds its own entry here.
-const navItems = [{ to: "/tickets", label: "Tickets" }];
+const navItems = [{ to: "/tickets", label: "Tickets" },
+  { to: "/knowledge", label: "Knowledge base" },
+];
 
 export default function App() {
   // The satisfaction page is for the customer, so it has no side menu.
@@ -37,6 +41,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/tickets" replace />} />
           <Route path="/tickets" element={<TicketList />} />
+          <Route path="/knowledge" element={<KnowledgeBase />} />
+          <Route path="/knowledge/:id" element={<ArticlePage />} />
           <Route path="/tickets/:number" element={<TicketDetail />} />
           <Route path="*" element={<Navigate to="/tickets" replace />} />
         </Routes>
