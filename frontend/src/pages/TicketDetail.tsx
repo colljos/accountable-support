@@ -12,6 +12,7 @@ import {
   type TimelineItem,
 } from "../api";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
+import SatisfactionPanel from "../components/SatisfactionPanel";
 import { SlaSummary } from "../components/Sla";
 import { fullDate, ticketNumber, timeAgo } from "../format";
 
@@ -162,6 +163,8 @@ export default function TicketDetail() {
               ))}
             </ol>
           </section>
+
+          <SatisfactionPanel key={`${ticket.number}-${ticket.status}`} number={ticket.number} />
 
           <form className="panel composer" onSubmit={submit}>
             <div className="tabs" role="tablist" aria-label="Add to the ticket">

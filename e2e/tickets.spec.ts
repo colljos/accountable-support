@@ -20,7 +20,10 @@ test("search and filters narrow the list", async ({ page }) => {
 
   await page.getByLabel("Status").selectOption("Solved");
   await expect(page).toHaveURL(/status=Solved/);
-  for (const row of await rows(page).all()) await expect(row).toContainText("Solved");
+  // The list reloads after the filter changes, so wait until every row shows the new status.
+  await expect
+    .poll(async () => (await rows(page).allTextContents()).every((text) => text.includes("Solved")))
+    .toBe(true);
 
   await page.getByRole("button", { name: "Clear filters" }).first().click();
   await expect(page.getByText("150 tickets")).toBeVisible();
@@ -34,9 +37,12 @@ test("sorting by a column orders the rows", async ({ page }) => {
   await page.getByRole("button", { name: /Subject/ }).click();
   await expect(page).toHaveURL(/sort=subject/);
   await expect(page.locator("th[aria-sort='ascending']")).toContainText("Subject");
-  const subjects = await page.locator("td.subject").allTextContents();
-  expect(subjects.length).toBe(150);
-  expect(subjects).toEqual([...subjects].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+  // Retry until the list has finished reloading in the new order.
+  await expect(async () => {
+    const subjects = await page.locator("td.subject").allTextContents();
+    expect(subjects.length).toBe(150);
+    expect(subjects).toEqual([...subjects].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+  }).toPass();
 });
 
 test("adds a ticket that is still there after a refresh", async ({ page }) => {
