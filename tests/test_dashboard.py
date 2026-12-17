@@ -28,6 +28,7 @@ def test_response_times_by_priority(client):
 def test_breaches_use_the_targets(app_engine):
     now = datetime(2026, 6, 1, 12, tzinfo=timezone.utc)
     with app_engine.begin() as conn:
+        conn.execute(text("DELETE FROM article_tickets"))
         conn.execute(text("DELETE FROM ratings"))
         conn.execute(text("DELETE FROM ticket_events"))
         conn.execute(text("DELETE FROM messages"))

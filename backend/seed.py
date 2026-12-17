@@ -12,6 +12,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.engine import Engine
 
 from . import sample_content as sc
+from .knowledge_seed import seed_articles
 from .db import (
     agents,
     contacts,
@@ -170,6 +171,8 @@ def seed_database(engine: Engine, now: datetime | None = None, rng_seed: int = 7
             )
             add_conversation(conn, rng, number, contact, assignee, created, first_answered, solved, status, body, now)
             add_rating(conn, rng, number, solved, now)
+
+        seed_articles(conn, rng, now)
 
 
 def add_rating(conn, rng, number, solved, now):

@@ -11,6 +11,7 @@ import {
   type TicketDetail as Detail,
   type TimelineItem,
 } from "../api";
+import TicketArticles from "../components/TicketArticles";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
 import SatisfactionPanel from "../components/SatisfactionPanel";
 import { SlaSummary } from "../components/Sla";
@@ -203,6 +204,8 @@ export default function TicketDetail() {
               </button>
             </div>
           </form>
+
+          <TicketArticles ticketId={ticket.number} />
         </div>
 
         <aside className="panel detail-side" aria-label="Ticket details">
