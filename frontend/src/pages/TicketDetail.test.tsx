@@ -25,6 +25,11 @@ function base(overrides: Partial<Detail> = {}): Detail {
     created_at: "2026-06-01T09:00:00+00:00",
     first_answered_at: null,
     solved_at: null,
+    sla: {
+      reply: { target_seconds: 14400, due_at: "2026-06-01T13:00:00+00:00", done_at: null, seconds_left: -1, state: "breached" },
+      solve: { target_seconds: 86400, due_at: "2026-06-02T09:00:00+00:00", done_at: null, seconds_left: -1, state: "breached" },
+      state: "breached",
+    },
     customer: { id: 100, name: "Sam Carter", email: "sam@harborpine.example" },
     organization: { id: 10, name: "Harbor & Pine" },
     assignee: { id: 1, name: "Devon Rao" },
@@ -132,6 +137,13 @@ describe("TicketDetail", () => {
     renderDetail();
     await screen.findByText("Two guests got the same room.");
     expect(screen.getByRole("button", { name: "Send reply" })).toBeDisabled();
+  });
+
+  it("shows the SLA clocks for the ticket", async () => {
+    renderDetail();
+    const summary = await screen.findByTestId("sla-summary");
+    expect(within(summary).getByText("Reply")).toBeInTheDocument();
+    expect(within(summary).getByText("Solve")).toBeInTheDocument();
   });
 
   it("shows the satisfaction link on a solved ticket only", async () => {
