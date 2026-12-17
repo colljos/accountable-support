@@ -26,3 +26,4 @@ What it does so far:
 
 - A layout with a side menu.
 - The ticket list, which is the landing page: search over subjects, customers and organizations, filters by status, priority, organization and assignee, columns you can sort by, and a New ticket button. The search, filters and sort stay in the address, so you can bookmark or refresh a view.
+- Ticket detail: click a ticket to open it. It shows the conversation, oldest first, with the customer's messages, replies, internal notes (shaded yellow) and every change of status, priority or assignee. You can reply, add an internal note, record the customer's answer, and change the status, priority or assignee. Replies and notes are written as the ticket's assignee, so assign the ticket first. The first reply sets when the ticket was first answered; a note doesn't.
