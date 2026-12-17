@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import TicketDetail from "./pages/TicketDetail";
 import TicketList from "./pages/TicketList";
 
 // Each feature adds its own entry here.
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/tickets" replace />} />
           <Route path="/tickets" element={<TicketList />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/tickets/:number" element={<TicketDetail />} />
           <Route path="*" element={<Navigate to="/tickets" replace />} />
         </Routes>
       </main>
