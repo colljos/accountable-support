@@ -32,6 +32,19 @@ export function ticketNumber(n: number): string {
   return `#${n}`;
 }
 
+/** "45 min", "6.5 h", "2.3 days". Hours in, text out. */
+export function formatHours(hours: number | null): string {
+  if (hours === null) return "No data";
+  if (hours < 1) return `${Math.round(hours * 60)} min`;
+  if (hours < 48) return `${Number(hours.toFixed(1))} h`;
+  return `${Number((hours / 24).toFixed(1))} days`;
+}
+
+/** "3 Aug" from a date string. */
+export function shortDate(date: string): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
 /** "2d 3h", "4h 10m", "35m", "under a minute". */
 export function duration(totalSeconds: number): string {
   const seconds = Math.abs(totalSeconds);

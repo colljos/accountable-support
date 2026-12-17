@@ -23,6 +23,7 @@ from .db import (
     ticket_events,
     tickets,
 )
+from .dashboard import build_dashboard
 from .knowledge import create_knowledge_router
 from .satisfaction import satisfaction_router
 from .seed import has_data, seed_database
@@ -172,6 +173,10 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
                 for o in org_rows
             ],
         }
+
+    @app.get("/api/dashboard")
+    def dashboard():
+        return build_dashboard(engine)
 
     @app.get("/api/tickets")
     def list_tickets(

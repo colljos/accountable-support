@@ -1,4 +1,5 @@
 import { NavLink, Navigate, Route, Routes, useMatch } from "react-router-dom";
+import Dashboard from "./pages/Dashboard";
 import ArticlePage from "./pages/ArticlePage";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import Satisfaction from "./pages/Satisfaction";
@@ -6,8 +7,10 @@ import TicketDetail from "./pages/TicketDetail";
 import TicketList from "./pages/TicketList";
 
 // Each feature adds its own entry here.
-const navItems = [{ to: "/tickets", label: "Tickets" },
+const navItems = [
+  { to: "/tickets", label: "Tickets" },
   { to: "/knowledge", label: "Knowledge base" },
+  { to: "/dashboard", label: "Dashboard" },
 ];
 
 export default function App() {
@@ -41,6 +44,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/tickets" replace />} />
           <Route path="/tickets" element={<TicketList />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/knowledge" element={<KnowledgeBase />} />
           <Route path="/knowledge/:id" element={<ArticlePage />} />
           <Route path="/tickets/:number" element={<TicketDetail />} />

@@ -13,3 +13,8 @@ def client(tmp_path):
     seed_database(app.state.engine, now=datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc))
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def app_engine(client):
+    return client.app.state.engine
