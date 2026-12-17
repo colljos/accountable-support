@@ -10,6 +10,7 @@ import {
 } from "../api";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
 import NewTicketDialog from "../components/NewTicketDialog";
+import { SlaSummary } from "../components/Sla";
 import { fullDate, ticketNumber, timeAgo } from "../format";
 
 const SORT_KEYS: SortKey[] = ["number", "subject", "customer", "priority", "status", "assignee", "created"];
@@ -32,6 +33,7 @@ function readFilters(params: URLSearchParams): TicketFilters {
     priority: params.get("priority") ?? "",
     organization: params.get("organization") ?? "",
     assignee: params.get("assignee") ?? "",
+    sla: params.get("sla") ?? "",
     sort: sort && SORT_KEYS.includes(sort) ? sort : "created",
     direction: params.get("direction") === "asc" ? "asc" : "desc",
   };
@@ -96,12 +98,12 @@ export default function TicketList() {
   }
 
   const hasFilters = Boolean(
-    filters.q || filters.status || filters.priority || filters.organization || filters.assignee,
+    filters.q || filters.status || filters.priority || filters.organization || filters.assignee || filters.sla,
   );
 
   function clearFilters() {
     setSearch("");
-    update({ q: "", status: "", priority: "", organization: "", assignee: "" });
+    update({ q: "", status: "", priority: "", organization: "", assignee: "", sla: "" });
   }
 
   return (
@@ -180,6 +182,14 @@ export default function TicketList() {
             ))}
           </select>
         </label>
+        <label className="field">
+          <span>SLA</span>
+          <select aria-label="SLA" value={filters.sla} onChange={(e) => update({ sla: e.target.value })}>
+            <option value="">All tickets</option>
+            <option value="breached">Breached</option>
+            <option value="due_soon">Due soon</option>
+          </select>
+        </label>
         {hasFilters && (
           <button className="button button-quiet" onClick={clearFilters}>
             Clear filters
@@ -212,6 +222,7 @@ export default function TicketList() {
                   </th>
                 );
               })}
+              <th>SLA</th>
             </tr>
           </thead>
           <tbody>
@@ -231,6 +242,9 @@ export default function TicketList() {
                 </td>
                 <td>{ticket.assignee?.name ?? <span className="muted">Unassigned</span>}</td>
                 <td title={fullDate(ticket.created_at)}>{timeAgo(ticket.created_at)}</td>
+                <td>
+                  <SlaSummary sla={ticket.sla} compact />
+                </td>
               </tr>
             ))}
           </tbody>

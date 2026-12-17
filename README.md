@@ -26,3 +26,4 @@ What it does so far:
 
 - A layout with a side menu.
 - The ticket list, which is the landing page: search over subjects, customers and organizations, filters by status, priority, organization and assignee, columns you can sort by, and a New ticket button. The search, filters and sort stay in the address, so you can bookmark or refresh a view.
+- SLA targets and clocks. Each priority has a target for the first reply and for solving the ticket: Urgent 1 hour and 4 hours, High 4 hours and 1 day, Normal 8 hours and 3 days, Low 1 day and 1 week. The clocks run in calendar hours from when the ticket was created and don't pause. The ticket list has an SLA column with the time left on each target, a marker for tickets in the last quarter of a target, red for breached ones, and an SLA filter for breached or due soon tickets. The clock component is `frontend/src/components/Sla.tsx`, ready to drop onto the ticket page.

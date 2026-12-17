@@ -31,3 +31,15 @@ export function fullDate(iso: string): string {
 export function ticketNumber(n: number): string {
   return `#${n}`;
 }
+
+/** "2d 3h", "4h 10m", "35m", "under a minute". */
+export function duration(totalSeconds: number): string {
+  const seconds = Math.abs(totalSeconds);
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (days) return hours ? `${days}d ${hours}h` : `${days}d`;
+  if (hours) return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
+  if (minutes) return `${minutes}m`;
+  return "under a minute";
+}

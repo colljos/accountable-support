@@ -406,3 +406,43 @@ td.subject {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* SLA clocks */
+
+.sla-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sla {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.sla-label {
+  font-weight: 600;
+}
+
+.sla-on_track,
+.sla-met {
+  background: var(--page);
+  color: var(--midnight);
+}
+
+.sla-due_soon {
+  background: var(--marigold);
+  color: var(--midnight);
+}
+
+.sla-breached {
+  background: var(--raspberry);
+  color: #fff;
+  font-weight: 600;
+}

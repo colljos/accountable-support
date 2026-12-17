@@ -1,6 +1,22 @@
 export type Status = "New" | "Open" | "Waiting on customer" | "Solved";
 export type Priority = "Low" | "Normal" | "High" | "Urgent";
 
+export type SlaState = "met" | "on_track" | "due_soon" | "breached";
+
+export interface SlaClock {
+  target_seconds: number;
+  due_at: string;
+  done_at: string | null;
+  seconds_left: number;
+  state: SlaState;
+}
+
+export interface Sla {
+  reply: SlaClock;
+  solve: SlaClock;
+  state: "ok" | "due_soon" | "breached";
+}
+
 export interface Ticket {
   id: number;
   number: number;
@@ -10,6 +26,7 @@ export interface Ticket {
   created_at: string;
   first_answered_at: string | null;
   solved_at: string | null;
+  sla: Sla;
   customer: { id: number; name: string; email: string };
   organization: { id: number; name: string };
   assignee: { id: number; name: string } | null;
@@ -51,6 +68,7 @@ export interface TicketFilters {
   priority: string;
   organization: string;
   assignee: string;
+  sla: string;
   sort: SortKey;
   direction: "asc" | "desc";
 }
@@ -89,6 +107,7 @@ export function ticketsUrl(filters: TicketFilters): string {
   if (filters.priority) params.set("priority", filters.priority);
   if (filters.organization) params.set("organization_id", filters.organization);
   if (filters.assignee) params.set("assignee", filters.assignee);
+  if (filters.sla) params.set("sla", filters.sla);
   params.set("sort", filters.sort);
   params.set("direction", filters.direction);
   return `/api/tickets?${params}`;
