@@ -170,3 +170,29 @@ REPLY_SOLVED = [
     "We have resolved this and I am marking the ticket as solved.",
     "Sorted. If anything looks wrong over the next few days, reply here and we will reopen it.",
 ]
+
+
+RATING_COMMENTS = {
+    5: [
+        "Fixed quickly and explained clearly. Thank you.",
+        "Exactly what we needed, and the same day.",
+        "Very helpful, nothing more to add.",
+        "Great service as always.",
+    ],
+    4: [
+        "Sorted in the end. A quicker first answer would have been nice.",
+        "Good help, and the fix has held so far.",
+        "Clear explanation, thank you.",
+    ],
+    3: [
+        "It works now, but it took a few rounds of emails.",
+        "Okay. We had to chase for an update.",
+    ],
+    2: [
+        "Too slow, and we had to explain the problem twice.",
+        "The fix only worked for a day.",
+    ],
+    1: [
+        "Still not properly fixed. We expected more.",
+    ],
+}

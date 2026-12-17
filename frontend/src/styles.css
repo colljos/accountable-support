@@ -406,3 +406,94 @@ td.subject {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Customer satisfaction */
+
+.stars {
+  color: #c98a00;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.stars-off {
+  color: var(--sea-mist);
+}
+
+.quote {
+  margin: 8px 0;
+  padding: 10px 14px;
+  background: var(--page);
+  border-radius: 10px;
+}
+
+.satisfaction-panel {
+  padding: 16px 20px;
+}
+
+.customer-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 16px;
+  gap: 24px;
+}
+
+.customer-brand {
+  color: var(--midnight);
+}
+
+.customer-brand .brand-product {
+  color: var(--green-text);
+}
+
+.customer-card {
+  width: min(560px, 100%);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.customer-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rate-choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.rate-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--midnight);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rate-choice:hover {
+  background: var(--sea-mist);
+}
+
+.rate-choice.selected {
+  background: var(--sea-green);
+}
+
+.rate-number {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.rating-score {
+  font-size: 1.4rem;
+}

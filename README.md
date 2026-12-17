@@ -26,3 +26,4 @@ What it does so far:
 
 - A layout with a side menu.
 - The ticket list, which is the landing page: search over subjects, customers and organizations, filters by status, priority, organization and assignee, columns you can sort by, and a New ticket button. The search, filters and sort stay in the address, so you can bookmark or refresh a view.
+- Customer satisfaction: a solved ticket can be rated from 1 to 5, with a comment, on its own page at `/satisfaction/<ticket number>` (for example http://localhost:5180/satisfaction/1005 for a solved ticket). The rating shows as stars in the ticket list, which you can sort by. The `SatisfactionPanel` component shows the rating, or the link to the page, and is ready to go on the ticket page.

@@ -19,8 +19,10 @@ from .db import (
     make_engine,
     messages,
     organizations,
+    ratings,
     tickets,
 )
+from .satisfaction import satisfaction_router
 from .seed import has_data, seed_database
 
 PRIORITY_RANK = case(
@@ -37,6 +39,7 @@ SORT_COLUMNS = {
     "status": STATUS_RANK,
     "assignee": func.lower(func.coalesce(agents.c.name, "")),
     "created": tickets.c.created_at,
+    "rating": func.coalesce(ratings.c.score, 0),
 }
 
 
@@ -77,11 +80,15 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
             organizations.c.id.label("organization_id"),
             organizations.c.name.label("organization_name"),
             agents.c.name.label("assignee_name"),
+            ratings.c.score.label("rating_score"),
+            ratings.c.comment.label("rating_comment"),
+            ratings.c.created_at.label("rating_created_at"),
         )
         .select_from(
             tickets.join(contacts, tickets.c.contact_id == contacts.c.id)
             .join(organizations, contacts.c.organization_id == organizations.c.id)
             .outerjoin(agents, tickets.c.assignee_id == agents.c.id)
+            .outerjoin(ratings, ratings.c.ticket_id == tickets.c.id)
         )
     )
 
@@ -98,6 +105,13 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
             "customer": {"id": row.contact_id, "name": row.customer_name, "email": row.customer_email},
             "organization": {"id": row.organization_id, "name": row.organization_name},
             "assignee": {"id": row.assignee_id, "name": row.assignee_name} if row.assignee_id else None,
+            "rating": {
+                "score": row.rating_score,
+                "comment": row.rating_comment,
+                "created_at": row.rating_created_at,
+            }
+            if row.rating_score is not None
+            else None,
         }
 
     @app.get("/api/health")
@@ -209,6 +223,7 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
             row = conn.execute(ticket_query.where(tickets.c.id == number)).one()
         return ticket_json(row)
 
+    app.include_router(satisfaction_router(engine))
     return app
 
 

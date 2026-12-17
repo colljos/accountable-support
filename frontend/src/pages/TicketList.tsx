@@ -9,10 +9,11 @@ import {
   type TicketFilters,
 } from "../api";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
+import RatingStars from "../components/RatingStars";
 import NewTicketDialog from "../components/NewTicketDialog";
 import { fullDate, ticketNumber, timeAgo } from "../format";
 
-const SORT_KEYS: SortKey[] = ["number", "subject", "customer", "priority", "status", "assignee", "created"];
+const SORT_KEYS: SortKey[] = ["number", "subject", "customer", "priority", "status", "assignee", "created", "rating"];
 
 const columns: { key: SortKey; label: string }[] = [
   { key: "number", label: "No." },
@@ -22,6 +23,7 @@ const columns: { key: SortKey; label: string }[] = [
   { key: "status", label: "Status" },
   { key: "assignee", label: "Assignee" },
   { key: "created", label: "Created" },
+  { key: "rating", label: "Rating" },
 ];
 
 function readFilters(params: URLSearchParams): TicketFilters {
@@ -92,7 +94,7 @@ export default function TicketList() {
 
   function sortBy(key: SortKey) {
     if (filters.sort === key) update({ direction: filters.direction === "asc" ? "desc" : "asc" });
-    else update({ sort: key, direction: key === "created" || key === "priority" ? "desc" : "asc" });
+    else update({ sort: key, direction: key === "created" || key === "priority" || key === "rating" ? "desc" : "asc" });
   }
 
   const hasFilters = Boolean(
@@ -231,6 +233,9 @@ export default function TicketList() {
                 </td>
                 <td>{ticket.assignee?.name ?? <span className="muted">Unassigned</span>}</td>
                 <td title={fullDate(ticket.created_at)}>{timeAgo(ticket.created_at)}</td>
+                <td>
+                  <RatingStars rating={ticket.rating} />
+                </td>
               </tr>
             ))}
           </tbody>
