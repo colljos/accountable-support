@@ -20,7 +20,10 @@ test("search and filters narrow the list", async ({ page }) => {
 
   await page.getByLabel("Status").selectOption("Solved");
   await expect(page).toHaveURL(/status=Solved/);
-  for (const row of await rows(page).all()) await expect(row).toContainText("Solved");
+  // The list reloads after the filter changes, so wait until every row shows the new status.
+  await expect
+    .poll(async () => (await rows(page).allTextContents()).every((text) => text.includes("Solved")))
+    .toBe(true);
 
   await page.getByRole("button", { name: "Clear filters" }).first().click();
   await expect(page.getByText("150 tickets")).toBeVisible();

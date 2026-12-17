@@ -35,6 +35,7 @@ function ticket(overrides: Partial<Ticket> = {}): Ticket {
     customer: { id: 100, name: "Sam Carter", email: "sam.carter@harborpine.example" },
     organization: { id: 10, name: "Harbor & Pine" },
     assignee: { id: 1, name: "Devon Rao" },
+    rating: null,
     ...overrides,
   };
 }
@@ -81,6 +82,14 @@ describe("TicketList", () => {
     expect(within(rows[0]).getByText("High")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Unassigned")).toBeInTheDocument();
     expect(screen.getByText("2 tickets")).toBeInTheDocument();
+  });
+
+  it("shows the rating of a rated ticket", async () => {
+    tickets = [ticket({ rating: { score: 4, comment: "Quick fix", created_at: new Date().toISOString() } }), ticket({ id: 1002, number: 1002 })];
+    renderList();
+    await screen.findAllByTestId("ticket-row");
+    expect(screen.getByLabelText("Rated 4 out of 5")).toBeInTheDocument();
+    expect(screen.getAllByLabelText(/^Rated/)).toHaveLength(1);
   });
 
   it("starts from the filters in the address", async () => {

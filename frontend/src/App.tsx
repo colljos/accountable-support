@@ -1,5 +1,6 @@
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes, useMatch } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import Satisfaction from "./pages/Satisfaction";
 import TicketDetail from "./pages/TicketDetail";
 import TicketList from "./pages/TicketList";
 
@@ -10,6 +11,15 @@ const navItems = [
 ];
 
 export default function App() {
+  // The satisfaction page is for the customer, so it has no side menu.
+  const customerPage = useMatch("/satisfaction/*");
+  if (customerPage) {
+    return (
+      <Routes>
+        <Route path="/satisfaction/:number" element={<Satisfaction />} />
+      </Routes>
+    );
+  }
   return (
     <div className="shell">
       <aside className="sidebar">

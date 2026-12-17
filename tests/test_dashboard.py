@@ -28,6 +28,7 @@ def test_response_times_by_priority(client):
 def test_breaches_use_the_targets(app_engine):
     now = datetime(2026, 6, 1, 12, tzinfo=timezone.utc)
     with app_engine.begin() as conn:
+        conn.execute(text("DELETE FROM ratings"))
         conn.execute(text("DELETE FROM ticket_events"))
         conn.execute(text("DELETE FROM messages"))
         conn.execute(text("DELETE FROM tickets"))
@@ -48,16 +49,19 @@ def test_breaches_use_the_targets(app_engine):
     assert week_start(now - timedelta(days=1)) in [w["week"] for w in data["volume_by_week"]]
 
 
-def test_satisfaction_is_empty_until_ratings_exist(client):
-    assert client.get("/api/dashboard").json()["satisfaction_by_week"] == []
+def test_satisfaction_matches_the_ratings(client):
+    data = client.get("/api/dashboard").json()
+    rows = client.app.state.engine.connect().execute(text("SELECT score FROM ratings")).all()
+    assert rows
+    assert sum(w["count"] for w in data["satisfaction_by_week"]) == len(rows)
+    expected = round(sum(r[0] for r in rows) / len(rows), 2)
+    assert abs(data["summary"]["satisfaction_average"] - expected) < 0.05
+    assert all(1 <= w["average"] <= 5 for w in data["satisfaction_by_week"])
 
 
-def test_satisfaction_reads_ratings_when_present(app_engine):
+def test_satisfaction_is_empty_without_ratings(app_engine):
     with app_engine.begin() as conn:
-        conn.execute(text("ALTER TABLE tickets ADD COLUMN rating INTEGER"))
-        conn.execute(text("ALTER TABLE tickets ADD COLUMN rated_at TEXT"))
-        conn.execute(text("UPDATE tickets SET rating = 4, rated_at = created_at WHERE id IN (SELECT id FROM tickets LIMIT 3)"))
-        conn.execute(text("UPDATE tickets SET rating = 2, rated_at = created_at WHERE id IN (SELECT id FROM tickets LIMIT 1)"))
+        conn.execute(text("DELETE FROM ratings"))
     data = build_dashboard(app_engine)
-    assert sum(w["count"] for w in data["satisfaction_by_week"]) == 3
-    assert data["summary"]["satisfaction_average"] is not None
+    assert data["satisfaction_by_week"] == []
+    assert data["summary"]["satisfaction_average"] is None

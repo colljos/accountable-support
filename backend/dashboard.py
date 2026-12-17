@@ -4,18 +4,18 @@ Two parts belong to features built elsewhere, so each is kept in one small place
 
 - SLA_TARGETS repeats the targets from docs/intent.md. When the SLA feature lands, import its
   targets here instead.
-- satisfaction_by_week reads the rating once the satisfaction feature adds one to the tickets
-  table (columns `rating` and `rated_at`). Until then it returns no weeks.
+- satisfaction_by_week reads the `ratings` table (score and created_at) that the satisfaction
+  feature fills.
 """
 
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from statistics import mean, median
 
-from sqlalchemy import inspect, select, text
+from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
-from .db import PRIORITIES, tickets
+from .db import PRIORITIES, ratings, tickets
 
 HOUR = timedelta(hours=1)
 # (first reply, solve) per priority, in calendar time.
@@ -54,16 +54,12 @@ def breached(created: datetime, done: datetime | None, target: timedelta, now: d
 
 
 def satisfaction_by_week(engine: Engine) -> list[dict]:
-    columns = {c["name"] for c in inspect(engine).get_columns("tickets")}
-    if not {"rating", "rated_at"} <= columns:
-        return []
+    """Average rating per week, from the ratings the satisfaction feature stores."""
     with engine.connect() as conn:
-        rows = conn.execute(
-            text("SELECT rating, rated_at FROM tickets WHERE rating IS NOT NULL AND rated_at IS NOT NULL")
-        ).all()
+        rows = conn.execute(select(ratings.c.score, ratings.c.created_at)).all()
     by_week: dict[str, list[int]] = defaultdict(list)
-    for rating, rated_at in rows:
-        by_week[week_start(parse(rated_at))].append(rating)
+    for score, created_at in rows:
+        by_week[week_start(parse(created_at))].append(score)
     return [
         {"week": week, "average": round(mean(values), 2), "count": len(values)}
         for week, values in sorted(by_week.items())
