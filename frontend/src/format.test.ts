@@ -1,4 +1,4 @@
-import { fullDate, ticketNumber, timeAgo } from "./format";
+import { duration, fullDate, ticketNumber, timeAgo } from "./format";
 
 const now = new Date("2026-06-01T12:00:00Z");
 
@@ -23,5 +23,14 @@ describe("other formatting", () => {
 
   it("formats full dates", () => {
     expect(fullDate("2026-06-01T12:00:00Z")).toContain("2026");
+  });
+});
+
+describe("duration", () => {
+  it("formats days, hours and minutes", () => {
+    expect(duration(3 * 86400 + 2 * 3600)).toBe("3d 2h");
+    expect(duration(-(4 * 3600 + 600))).toBe("4h 10m");
+    expect(duration(35 * 60)).toBe("35m");
+    expect(duration(20)).toBe("under a minute");
   });
 });

@@ -2,8 +2,7 @@
 
 Two parts belong to features built elsewhere, so each is kept in one small place:
 
-- SLA_TARGETS repeats the targets from docs/intent.md. When the SLA feature lands, import its
-  targets here instead.
+- The SLA targets come from backend/sla.py.
 - satisfaction_by_week reads the `ratings` table (score and created_at) that the satisfaction
   feature fills.
 """
@@ -16,15 +15,15 @@ from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
 from .db import PRIORITIES, ratings, tickets
+from .sla import TARGETS as SLA_TARGETS
 
 HOUR = timedelta(hours=1)
-# (first reply, solve) per priority, in calendar time.
-SLA_TARGETS = {
-    "Urgent": (1 * HOUR, 4 * HOUR),
-    "High": (4 * HOUR, 24 * HOUR),
-    "Normal": (8 * HOUR, 72 * HOUR),
-    "Low": (24 * HOUR, 168 * HOUR),
-}
+
+
+def targets_for(priority: str) -> tuple[timedelta, timedelta]:
+    """(first reply, solve) targets for a priority, from the SLA feature."""
+    reply, solve = SLA_TARGETS[priority]
+    return timedelta(seconds=reply), timedelta(seconds=solve)
 
 
 def parse(value: str | None) -> datetime | None:
@@ -93,7 +92,7 @@ def build_dashboard(engine: Engine, now: datetime | None = None) -> dict:
             reply_hours[priority].append((answered - created) / HOUR)
         if solved:
             solve_hours[priority].append((solved - created) / HOUR)
-        reply_target, solve_target = SLA_TARGETS[priority]
+        reply_target, solve_target = targets_for(priority)
         if breached(created, answered, reply_target, now):
             breaches[week]["first_reply"] += 1
             breach_by_priority[priority]["first_reply"] += 1

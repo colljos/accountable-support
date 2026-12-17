@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
 
-from backend.dashboard import SLA_TARGETS, build_dashboard, week_start
+from backend.dashboard import build_dashboard, targets_for, week_start
 
 
 def test_dashboard_counts_match_tickets(client):
@@ -42,7 +42,7 @@ def test_breaches_use_the_targets(app_engine):
                 dict(id=i, p=priority, c=created.isoformat(), a=(created + timedelta(hours=hours_to_reply)).isoformat()),
             )
     data = build_dashboard(app_engine, now=now)
-    assert SLA_TARGETS["Urgent"][0] == timedelta(hours=1)
+    assert targets_for("Urgent")[0] == timedelta(hours=1)
     urgent = next(b for b in data["breaches_by_priority"] if b["priority"] == "Urgent")
     assert urgent["first_reply"] == 1  # only the reply after 2 hours
     assert urgent["solve"] == 2  # both are unsolved and past 4 hours

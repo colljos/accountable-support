@@ -32,6 +32,11 @@ function ticket(overrides: Partial<Ticket> = {}): Ticket {
     created_at: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
     first_answered_at: null,
     solved_at: null,
+    sla: {
+      reply: { target_seconds: 14400, due_at: new Date(Date.now() + 3600e3).toISOString(), done_at: null, seconds_left: 3600, state: "due_soon" },
+      solve: { target_seconds: 86400, due_at: new Date(Date.now() + 21 * 3600e3).toISOString(), done_at: null, seconds_left: 75600, state: "on_track" },
+      state: "due_soon",
+    },
     customer: { id: 100, name: "Sam Carter", email: "sam.carter@harborpine.example" },
     organization: { id: 10, name: "Harbor & Pine" },
     assignee: { id: 1, name: "Devon Rao" },
@@ -159,5 +164,14 @@ describe("TicketList", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     const post = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find(([, init]) => init?.method === "POST");
     expect(JSON.parse(post![1].body)).toMatchObject({ contact_id: 100, priority: "Urgent", assignee_id: null });
+  });
+
+  it("shows the time left on each target and filters to breached tickets", async () => {
+    const user = userEvent.setup();
+    renderList();
+    const rows = await screen.findAllByTestId("ticket-row");
+    expect(within(rows[0]).getAllByText(/left$/).length).toBe(2);
+    await user.selectOptions(screen.getByLabelText("SLA"), "breached");
+    await waitFor(() => expect(calls.some((c) => c.includes("sla=breached"))).toBe(true));
   });
 });

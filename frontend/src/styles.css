@@ -407,42 +407,46 @@ td.subject {
   gap: 8px;
 }
 
-/* Dashboard */
+/* SLA clocks */
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.stat {
+.sla-summary {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.stat-value {
-  font-size: 26px;
+.sla {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
-.chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.sla-label {
+  font-weight: 600;
 }
 
-.chart h2 {
-  margin: 0 0 2px;
-  font-size: 17px;
+.sla-on_track,
+.sla-met {
+  background: var(--page);
+  color: var(--midnight);
 }
 
-.chart p {
-  margin: 0 0 12px;
+.sla-due_soon {
+  background: var(--marigold);
+  color: var(--midnight);
 }
 
-.chart-box .empty {
-  padding: 80px 0;
-  text-align: center;
+.sla-breached {
+  background: var(--raspberry);
+  color: #fff;
+  font-weight: 600;
+}
+
 /* Ticket detail */
 
 .ticket-link {
@@ -606,6 +610,15 @@ td.subject {
   }
 }
 
+.detail-sla {
+  margin-bottom: 16px;
+}
+
+.detail-sla h2 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
 /* Customer satisfaction */
 
 .stars {
@@ -695,4 +708,42 @@ td.subject {
 
 .rating-score {
   font-size: 1.4rem;
+}
+
+/* Dashboard */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-value {
+  font-size: 26px;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chart h2 {
+  margin: 0 0 2px;
+  font-size: 17px;
+}
+
+.chart p {
+  margin: 0 0 12px;
+}
+
+.chart-box .empty {
+  padding: 80px 0;
+  text-align: center;
 }

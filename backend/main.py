@@ -26,6 +26,7 @@ from .db import (
 from .dashboard import build_dashboard
 from .satisfaction import satisfaction_router
 from .seed import has_data, seed_database
+from .sla import ticket_sla
 
 PRIORITY_RANK = case(
     *[(tickets.c.priority == name, rank) for rank, name in enumerate(PRIORITIES)], else_=-1
@@ -117,7 +118,8 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
         )
     )
 
-    def ticket_json(row) -> dict:
+    def ticket_json(row, now: datetime | None = None) -> dict:
+        now = now or datetime.now(timezone.utc)
         return {
             "id": row.id,
             "number": row.id,
@@ -127,6 +129,7 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
             "created_at": row.created_at,
             "first_answered_at": row.first_answered_at,
             "solved_at": row.solved_at,
+            "sla": ticket_sla(row.priority, row.created_at, row.first_answered_at, row.solved_at, now),
             "customer": {"id": row.contact_id, "name": row.customer_name, "email": row.customer_email},
             "organization": {"id": row.organization_id, "name": row.organization_name},
             "assignee": {"id": row.assignee_id, "name": row.assignee_name} if row.assignee_id else None,
@@ -181,6 +184,7 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
         priority: str | None = None,
         organization_id: int | None = None,
         assignee: str | None = Query(None, description="An agent id, or 'unassigned'"),
+        sla: Literal["breached", "due_soon"] | None = Query(None, description="Only tickets with this SLA state"),
         sort: str = "created",
         direction: Literal["asc", "desc"] = "desc",
     ):
@@ -216,7 +220,11 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
         query = query.order_by(ordered, tickets.c.id.desc())
         with engine.connect() as conn:
             rows = conn.execute(query).all()
-        return {"tickets": [ticket_json(r) for r in rows], "total": len(rows)}
+        now = datetime.now(timezone.utc)
+        result = [ticket_json(r, now) for r in rows]
+        if sla:
+            result = [t for t in result if t["sla"]["state"] == sla]
+        return {"tickets": result, "total": len(result)}
 
     @app.post("/api/tickets", status_code=201)
     def create_ticket(body: NewTicket):
