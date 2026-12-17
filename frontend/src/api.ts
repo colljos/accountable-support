@@ -105,3 +105,27 @@ export function createTicket(input: NewTicketInput): Promise<Ticket> {
     body: JSON.stringify(input),
   });
 }
+
+export interface Dashboard {
+  summary: {
+    tickets: number;
+    open: number;
+    median_first_reply_hours: number | null;
+    median_solve_hours: number | null;
+    breaches: number;
+    satisfaction_average: number | null;
+  };
+  volume_by_week: { week: string; created: number; solved: number }[];
+  response_by_priority: {
+    priority: Priority;
+    first_reply_hours: number | null;
+    solve_hours: number | null;
+  }[];
+  breaches_by_week: { week: string; first_reply: number; solve: number }[];
+  breaches_by_priority: { priority: Priority; first_reply: number; solve: number }[];
+  satisfaction_by_week: { week: string; average: number; count: number }[];
+}
+
+export function getDashboard(): Promise<Dashboard> {
+  return request<Dashboard>("/api/dashboard");
+}

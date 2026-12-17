@@ -21,6 +21,7 @@ from .db import (
     organizations,
     tickets,
 )
+from .dashboard import build_dashboard
 from .seed import has_data, seed_database
 
 PRIORITY_RANK = case(
@@ -130,6 +131,10 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
                 for o in org_rows
             ],
         }
+
+    @app.get("/api/dashboard")
+    def dashboard():
+        return build_dashboard(engine)
 
     @app.get("/api/tickets")
     def list_tickets(

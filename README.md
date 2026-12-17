@@ -26,3 +26,4 @@ What it does so far:
 
 - A layout with a side menu.
 - The ticket list, which is the landing page: search over subjects, customers and organizations, filters by status, priority, organization and assignee, columns you can sort by, and a New ticket button. The search, filters and sort stay in the address, so you can bookmark or refresh a view.
+- A dashboard (Dashboard in the side menu): ticket volume by week and median first reply and solve times by priority, SLA breaches by week and satisfaction over time, as line and bar charts, with summary figures above. The breach counts use the SLA targets from the intent, kept in `backend/dashboard.py`. Satisfaction shows "No ratings yet" until the satisfaction feature adds `rating` and `rated_at` columns to tickets.
