@@ -31,3 +31,17 @@ test("an article can be written and edited, and is kept after a refresh", async 
   await page.reload();
   await expect(page.getByText("fifteen seconds")).toBeVisible();
 });
+
+test("an article can be linked from a ticket and shows on the article", async ({ page }) => {
+  await page.goto("/tickets");
+  await page.getByTestId("ticket-row").first().getByRole("link").first().click();
+  const section = page.getByRole("region", { name: "Knowledge base articles" });
+  await section.getByRole("button", { name: "Link an article" }).click();
+  await section.getByLabel("Search articles").fill("Writing a good reply");
+  await section.getByRole("button", { name: "Link Writing a good reply" }).click();
+  await expect(section.getByTestId("ticket-article")).toContainText("Writing a good reply");
+
+  await page.reload();
+  await section.getByRole("link", { name: "Writing a good reply" }).click();
+  await expect(page.getByTestId("linked-ticket").first()).toBeVisible();
+});
