@@ -28,6 +28,7 @@ function base(overrides: Partial<Detail> = {}): Detail {
     customer: { id: 100, name: "Sam Carter", email: "sam@harborpine.example" },
     organization: { id: 10, name: "Harbor & Pine" },
     assignee: { id: 1, name: "Devon Rao" },
+    rating: null,
     timeline: [
       { type: "customer", id: "m1", author: "Sam Carter", body: "Two guests got the same room.", created_at: "2026-06-01T09:00:00+00:00" },
       { type: "note", id: "m2", author: "Devon Rao", body: "Looks like a sync issue.", created_at: "2026-06-01T09:30:00+00:00" },
@@ -47,6 +48,12 @@ beforeEach(() => {
       const body = init?.body ? JSON.parse(init.body as string) : undefined;
       calls.push({ method, url, body });
       if (url === "/api/meta") return Response.json(meta);
+      if (url.startsWith("/api/satisfaction/")) {
+        return Response.json({
+          number: 1001, subject: "x", status: ticket.status, solved: ticket.status === "Solved", solved_at: null,
+          customer_name: "Sam Carter", organization_name: "Harbor & Pine", link: "/satisfaction/1001", rating: null,
+        });
+      }
       if (method === "POST") {
         ticket = {
           ...ticket,
@@ -125,5 +132,17 @@ describe("TicketDetail", () => {
     renderDetail();
     await screen.findByText("Two guests got the same room.");
     expect(screen.getByRole("button", { name: "Send reply" })).toBeDisabled();
+  });
+
+  it("shows the satisfaction link on a solved ticket only", async () => {
+    ticket = { ...ticket, status: "Solved" };
+    renderDetail();
+    expect(await screen.findByRole("link", { name: /satisfaction\/1001/ })).toBeInTheDocument();
+  });
+
+  it("has no satisfaction panel on an open ticket", async () => {
+    renderDetail();
+    await screen.findByRole("heading", { name: ticket.subject });
+    expect(screen.queryByLabelText("Customer satisfaction")).toBeNull();
   });
 });

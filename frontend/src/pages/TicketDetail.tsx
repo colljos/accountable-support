@@ -13,6 +13,7 @@ import {
 } from "../api";
 import TicketArticles from "../components/TicketArticles";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
+import SatisfactionPanel from "../components/SatisfactionPanel";
 import { fullDate, ticketNumber, timeAgo } from "../format";
 
 const composerKinds: { kind: MessageKind; label: string; hint: string; button: string }[] = [
@@ -162,6 +163,8 @@ export default function TicketDetail() {
               ))}
             </ol>
           </section>
+
+          <SatisfactionPanel key={`${ticket.number}-${ticket.status}`} number={ticket.number} />
 
           <form className="panel composer" onSubmit={submit}>
             <div className="tabs" role="tablist" aria-label="Add to the ticket">

@@ -135,3 +135,14 @@ def make_engine(path: Path | str | None = None) -> Engine:
 
 def create_tables(engine: Engine) -> None:
     metadata.create_all(engine)
+
+
+# One rating per solved ticket, left by the customer on the satisfaction page.
+ratings = Table(
+    "ratings",
+    metadata,
+    Column("ticket_id", ForeignKey("tickets.id"), primary_key=True),
+    Column("score", Integer, nullable=False),
+    Column("comment", Text, nullable=True),
+    Column("created_at", String, nullable=False),
+)

@@ -21,6 +21,7 @@ from .db import (
     messages,
     metadata,
     organizations,
+    ratings,
     ticket_events,
     tickets,
 )
@@ -169,8 +170,21 @@ def seed_database(engine: Engine, now: datetime | None = None, rng_seed: int = 7
                 )
             )
             add_conversation(conn, rng, number, contact, assignee, created, first_answered, solved, status, body, now)
+            add_rating(conn, rng, number, solved, now)
 
         seed_articles(conn, rng, now)
+
+
+def add_rating(conn, rng, number, solved, now):
+    """Most solved tickets have a rating, mostly good ones."""
+    if solved is None or rng.random() > 0.8:
+        return
+    score = rng.choices([1, 2, 3, 4, 5], weights=[4, 7, 14, 30, 45])[0]
+    comment = rng.choice(sc.RATING_COMMENTS[score]) if rng.random() < 0.6 else None
+    rated_at = min(solved + timedelta(hours=rng.uniform(1, 48)), now - timedelta(minutes=1))
+    conn.execute(
+        ratings.insert().values(ticket_id=number, score=score, comment=comment, created_at=iso(max(rated_at, solved)))
+    )
 
 
 def add_conversation(conn, rng, number, contact, assignee, created, first_answered, solved, status, body, now):

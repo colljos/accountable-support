@@ -13,6 +13,25 @@ export interface Ticket {
   customer: { id: number; name: string; email: string };
   organization: { id: number; name: string };
   assignee: { id: number; name: string } | null;
+  rating: Rating | null;
+}
+
+export interface Rating {
+  score: number;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface Satisfaction {
+  number: number;
+  subject: string;
+  status: Status;
+  solved: boolean;
+  solved_at: string | null;
+  customer_name: string;
+  organization_name: string;
+  link: string;
+  rating: Rating | null;
 }
 
 export interface Contact {
@@ -43,7 +62,8 @@ export type SortKey =
   | "priority"
   | "status"
   | "assignee"
-  | "created";
+  | "created"
+  | "rating";
 
 export interface TicketFilters {
   q: string;
@@ -220,4 +240,16 @@ export function linkArticle(ticketId: number, articleId: number): Promise<{ arti
 
 export function unlinkArticle(ticketId: number, articleId: number): Promise<{ articles: ArticleSummary[] }> {
   return request(`/api/tickets/${ticketId}/articles/${articleId}`, { method: "DELETE" });
+}
+
+export function getSatisfaction(number: number): Promise<Satisfaction> {
+  return request<Satisfaction>(`/api/satisfaction/${number}`);
+}
+
+export function submitRating(number: number, score: number, comment: string): Promise<Satisfaction> {
+  return request<Satisfaction>(`/api/satisfaction/${number}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ score, comment }),
+  });
 }
