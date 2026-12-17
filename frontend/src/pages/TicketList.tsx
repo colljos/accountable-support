@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   getMeta,
   getTickets,
@@ -219,8 +219,16 @@ export default function TicketList() {
           <tbody>
             {tickets?.map((ticket) => (
               <tr key={ticket.id} data-testid="ticket-row">
-                <td className="mono">{ticketNumber(ticket.number)}</td>
-                <td className="subject">{ticket.subject}</td>
+                <td className="mono">
+                  <Link to={`/tickets/${ticket.number}`} className="ticket-link">
+                    {ticketNumber(ticket.number)}
+                  </Link>
+                </td>
+                <td className="subject">
+                  <Link to={`/tickets/${ticket.number}`} className="ticket-link">
+                    {ticket.subject}
+                  </Link>
+                </td>
                 <td>
                   <div>{ticket.customer.name}</div>
                   <div className="muted small">{ticket.organization.name}</div>

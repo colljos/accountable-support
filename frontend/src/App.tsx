@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes, useMatch } from "react-router-dom";
 import Satisfaction from "./pages/Satisfaction";
+import TicketDetail from "./pages/TicketDetail";
 import TicketList from "./pages/TicketList";
 
 // Each feature adds its own entry here.
@@ -36,6 +37,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/tickets" replace />} />
           <Route path="/tickets" element={<TicketList />} />
+          <Route path="/tickets/:number" element={<TicketDetail />} />
           <Route path="*" element={<Navigate to="/tickets" replace />} />
         </Routes>
       </main>
