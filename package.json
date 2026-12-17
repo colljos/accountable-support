@@ -1,0 +1,21 @@
+{
+  "name": "accountable-support",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["frontend"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "node scripts/seed.mjs",
+    "typecheck": "npm run typecheck -w frontend",
+    "test:frontend": "npm run test -w frontend",
+    "test:backend": "uv run pytest -q",
+    "test:e2e": "playwright test",
+    "check:quick": "npm run typecheck && npm run test:frontend && npm run test:backend",
+    "test": "npm run check:quick && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}
