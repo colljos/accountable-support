@@ -14,6 +14,7 @@ import {
 import TicketArticles from "../components/TicketArticles";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
 import SatisfactionPanel from "../components/SatisfactionPanel";
+import { SlaSummary } from "../components/Sla";
 import { fullDate, ticketNumber, timeAgo } from "../format";
 
 const composerKinds: { kind: MessageKind; label: string; hint: string; button: string }[] = [
@@ -247,6 +248,10 @@ export default function TicketDetail() {
               ))}
             </select>
           </label>
+          <div className="detail-sla">
+            <h2 className="small muted">SLA</h2>
+            <SlaSummary sla={ticket.sla} />
+          </div>
           <dl className="facts">
             <dt>Customer</dt>
             <dd>

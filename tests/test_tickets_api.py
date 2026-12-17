@@ -112,3 +112,31 @@ def test_create_ticket_validates_input(client):
     assert client.post("/api/tickets", json={**base, "contact_id": 99999}).status_code == 422
     assert client.post("/api/tickets", json={**base, "assignee_id": 99999}).status_code == 422
     assert client.get("/api/tickets").json()["total"] == 150
+
+
+def test_tickets_carry_their_sla_clocks(client):
+    ticket = get_tickets(client)[0]
+    sla = ticket["sla"]
+    assert {"reply", "solve", "state"} <= set(sla)
+    assert sla["reply"]["target_seconds"] == {"Urgent": 3600, "High": 14400, "Normal": 28800, "Low": 86400}[ticket["priority"]]
+
+
+def test_filter_to_breached_tickets(client):
+    everything = get_tickets(client)
+    breached = get_tickets(client, sla="breached")
+    assert breached and len(breached) < len(everything)
+    assert all(t["sla"]["state"] == "breached" for t in breached)
+    assert {t["number"] for t in breached} == {t["number"] for t in everything if t["sla"]["state"] == "breached"}
+
+
+def test_new_ticket_starts_on_track(client):
+    contact = client.get("/api/meta").json()["organizations"][0]["contacts"][0]
+    ticket = client.post(
+        "/api/tickets", json={"subject": "Hi", "description": "Hi", "contact_id": contact["id"], "priority": "Urgent"}
+    ).json()
+    assert ticket["sla"]["state"] == "ok"
+    assert 3000 < ticket["sla"]["reply"]["seconds_left"] <= 3600
+
+
+def test_unknown_sla_filter_is_rejected(client):
+    assert client.get("/api/tickets", params={"sla": "nope"}).status_code == 422

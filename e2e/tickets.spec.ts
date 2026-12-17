@@ -37,9 +37,12 @@ test("sorting by a column orders the rows", async ({ page }) => {
   await page.getByRole("button", { name: /Subject/ }).click();
   await expect(page).toHaveURL(/sort=subject/);
   await expect(page.locator("th[aria-sort='ascending']")).toContainText("Subject");
-  const subjects = await page.locator("td.subject").allTextContents();
-  expect(subjects.length).toBe(150);
-  expect(subjects).toEqual([...subjects].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+  // Retry until the list has finished reloading in the new order.
+  await expect(async () => {
+    const subjects = await page.locator("td.subject").allTextContents();
+    expect(subjects.length).toBe(150);
+    expect(subjects).toEqual([...subjects].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+  }).toPass();
 });
 
 test("adds a ticket that is still there after a refresh", async ({ page }) => {
@@ -61,4 +64,22 @@ test("adds a ticket that is still there after a refresh", async ({ page }) => {
 
   await page.reload();
   await expect(rows(page).first()).toContainText("Reception tablet will not start");
+});
+
+test("the list shows SLA clocks and filters to breached tickets", async ({ page }) => {
+  await page.goto("/tickets");
+  await expect(rows(page).first().getByTestId("sla-summary")).toBeVisible();
+
+  await page.getByLabel("SLA").selectOption("breached");
+  await expect(page).toHaveURL(/sla=breached/);
+  await expect(page.getByText("150 tickets")).toBeHidden();
+  await expect(rows(page).first()).toBeVisible();
+  // Retry until the list has finished reloading with the filter.
+  await expect(async () => {
+    const states = await rows(page).evaluateAll((els) =>
+      els.map((el) => Boolean(el.querySelector('[data-state="breached"]'))),
+    );
+    expect(states.length).toBeGreaterThan(0);
+    expect(states.every(Boolean)).toBe(true);
+  }).toPass();
 });
