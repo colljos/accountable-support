@@ -105,3 +105,75 @@ export function createTicket(input: NewTicketInput): Promise<Ticket> {
     body: JSON.stringify(input),
   });
 }
+
+// Knowledge base
+
+export interface ArticleSummary {
+  id: number;
+  title: string;
+  category: string;
+  snippet: string;
+  created_at: string;
+  updated_at: string;
+  ticket_count: number;
+}
+
+export interface LinkedTicket {
+  number: number;
+  subject: string;
+  status: Status;
+  priority: Priority;
+  customer: string;
+  organization: string;
+}
+
+export interface Article extends ArticleSummary {
+  body: string;
+  tickets: LinkedTicket[];
+}
+
+export interface ArticleInput {
+  title: string;
+  category: string;
+  body: string;
+}
+
+export function getArticles(
+  q: string,
+  category: string,
+): Promise<{ articles: ArticleSummary[]; total: number; categories: string[] }> {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (category) params.set("category", category);
+  return request(`/api/articles?${params}`);
+}
+
+export function getArticle(id: number | string): Promise<Article> {
+  return request<Article>(`/api/articles/${id}`);
+}
+
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export function createArticle(input: ArticleInput): Promise<Article> {
+  return request<Article>("/api/articles", json("POST", input));
+}
+
+export function updateArticle(id: number, input: ArticleInput): Promise<Article> {
+  return request<Article>(`/api/articles/${id}`, json("PUT", input));
+}
+
+export function getTicketArticles(ticketId: number): Promise<{ articles: ArticleSummary[] }> {
+  return request(`/api/tickets/${ticketId}/articles`);
+}
+
+export function linkArticle(ticketId: number, articleId: number): Promise<{ articles: ArticleSummary[] }> {
+  return request(`/api/tickets/${ticketId}/articles`, json("POST", { article_id: articleId }));
+}
+
+export function unlinkArticle(ticketId: number, articleId: number): Promise<{ articles: ArticleSummary[] }> {
+  return request(`/api/tickets/${ticketId}/articles/${articleId}`, { method: "DELETE" });
+}

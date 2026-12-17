@@ -26,3 +26,5 @@ What it does so far:
 
 - A layout with a side menu.
 - The ticket list, which is the landing page: search over subjects, customers and organizations, filters by status, priority, organization and assignee, columns you can sort by, and a New ticket button. The search, filters and sort stay in the address, so you can bookmark or refresh a view.
+- The knowledge base, from the side menu: help articles in categories, with search and a category filter. Write a new article or edit one from its page. An article lists the tickets linked to it.
+- The ticket page will show linked articles with the `TicketArticles` component (`frontend/src/components/TicketArticles.tsx`), which searches articles and links or unlinks them for a ticket number. Ticket detail has not been built yet, so it is not on a page. The API for it is under `/api/tickets/{number}/articles`.

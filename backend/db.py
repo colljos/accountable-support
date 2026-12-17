@@ -92,6 +92,27 @@ ticket_events = Table(
     Column("created_at", String, nullable=False),
 )
 
+# Help articles. Timestamps are ISO 8601 strings in UTC.
+articles = Table(
+    "articles",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("title", String, nullable=False),
+    Column("category", String, nullable=False),
+    Column("body", Text, nullable=False),
+    Column("created_at", String, nullable=False),
+    Column("updated_at", String, nullable=False),
+)
+
+# Which articles are linked to which tickets.
+article_tickets = Table(
+    "article_tickets",
+    metadata,
+    Column("article_id", ForeignKey("articles.id", ondelete="CASCADE"), primary_key=True),
+    Column("ticket_id", ForeignKey("tickets.id"), primary_key=True, index=True),
+    Column("linked_at", String, nullable=False),
+)
+
 
 def db_path() -> Path:
     return Path(os.environ.get("SUPPORT_DB") or DEFAULT_DB)

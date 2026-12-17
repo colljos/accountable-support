@@ -21,6 +21,7 @@ from .db import (
     organizations,
     tickets,
 )
+from .knowledge import create_knowledge_router
 from .seed import has_data, seed_database
 
 PRIORITY_RANK = case(
@@ -208,6 +209,8 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
             )
             row = conn.execute(ticket_query.where(tickets.c.id == number)).one()
         return ticket_json(row)
+
+    app.include_router(create_knowledge_router(engine))
 
     return app
 
