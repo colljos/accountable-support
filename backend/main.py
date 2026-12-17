@@ -19,6 +19,7 @@ from .db import (
     make_engine,
     messages,
     organizations,
+    ticket_events,
     tickets,
 )
 from .seed import has_data, seed_database
@@ -55,6 +56,29 @@ class NewTicket(BaseModel):
         if not value:
             raise ValueError("must not be blank")
         return value
+
+
+class NewMessage(BaseModel):
+    kind: Literal["reply", "note", "customer"]
+    body: str = Field(min_length=1, max_length=10000)
+
+    @field_validator("body")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("must not be blank")
+        return value
+
+
+class TicketChanges(BaseModel):
+    status: Literal["New", "Open", "Waiting on customer", "Solved"] | None = None
+    priority: Literal["Low", "Normal", "High", "Urgent"] | None = None
+    assignee_id: int | None = None  # only applied when sent, so null means unassign
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def create_app(db_file: Path | str | None = None) -> FastAPI:
@@ -216,6 +240,103 @@ def create_app(db_file: Path | str | None = None) -> FastAPI:
             )
             row = conn.execute(ticket_query.where(tickets.c.id == number)).one()
         return ticket_json(row)
+
+    def load_ticket(conn, number: int):
+        row = conn.execute(ticket_query.where(tickets.c.id == number)).first()
+        if row is None:
+            raise HTTPException(404, "That ticket does not exist")
+        return row
+
+    def log_event(conn, number, field, old, new, actor, at):
+        conn.execute(
+            ticket_events.insert().values(
+                ticket_id=number, field=field, old_value=old, new_value=new, actor_name=actor, created_at=at
+            )
+        )
+
+    def apply_status(conn, row, new_status: str, actor: str | None, at: str) -> None:
+        if new_status == row.status:
+            return
+        values = {"status": new_status}
+        if new_status == "Solved":
+            values["solved_at"] = at
+        elif row.status == "Solved":
+            values["solved_at"] = None
+        conn.execute(tickets.update().where(tickets.c.id == row.id).values(**values))
+        log_event(conn, row.id, "status", row.status, new_status, actor, at)
+
+    @app.get("/api/tickets/{number}")
+    def get_ticket(number: int):
+        with engine.connect() as conn:
+            row = load_ticket(conn, number)
+            message_rows = conn.execute(select(messages).where(messages.c.ticket_id == number)).all()
+            event_rows = conn.execute(select(ticket_events).where(ticket_events.c.ticket_id == number)).all()
+        timeline = [
+            {"type": m.kind, "id": f"m{m.id}", "author": m.author_name, "body": m.body, "created_at": m.created_at}
+            for m in message_rows
+        ] + [
+            {
+                "type": "change",
+                "id": f"e{e.id}",
+                "field": e.field,
+                "old_value": e.old_value,
+                "new_value": e.new_value,
+                "actor": e.actor_name,
+                "created_at": e.created_at,
+            }
+            for e in event_rows
+        ]
+        order = {"customer": 0, "reply": 1, "note": 1, "change": 2}
+        timeline.sort(key=lambda item: (item["created_at"], order[item["type"]], item["id"]))
+        return {**ticket_json(row), "timeline": timeline}
+
+    @app.post("/api/tickets/{number}/messages", status_code=201)
+    def add_message(number: int, body: NewMessage):
+        at = now_iso()
+        with engine.begin() as conn:
+            row = load_ticket(conn, number)
+            if body.kind == "customer":
+                author = row.customer_name
+            elif row.assignee_name is None:
+                raise HTTPException(422, "Assign the ticket to someone before replying or adding a note")
+            else:
+                author = row.assignee_name
+            conn.execute(
+                messages.insert().values(
+                    ticket_id=number, kind=body.kind, author_name=author, body=body.body, created_at=at
+                )
+            )
+            if body.kind == "reply":
+                if row.first_answered_at is None:
+                    conn.execute(tickets.update().where(tickets.c.id == number).values(first_answered_at=at))
+                if row.status == "New":
+                    apply_status(conn, row, "Open", author, at)
+            elif body.kind == "customer" and row.status == "Waiting on customer":
+                apply_status(conn, row, "Open", None, at)
+        return get_ticket(number)
+
+    @app.patch("/api/tickets/{number}")
+    def update_ticket(number: int, body: TicketChanges):
+        at = now_iso()
+        sent = body.model_fields_set
+        with engine.begin() as conn:
+            row = load_ticket(conn, number)
+            actor = row.assignee_name
+            if "assignee_id" in sent and body.assignee_id != row.assignee_id:
+                new_name = None
+                if body.assignee_id is not None:
+                    agent = conn.execute(select(agents).where(agents.c.id == body.assignee_id)).first()
+                    if agent is None:
+                        raise HTTPException(422, "That assignee does not exist")
+                    new_name = agent.name
+                conn.execute(tickets.update().where(tickets.c.id == number).values(assignee_id=body.assignee_id))
+                log_event(conn, number, "assignee", row.assignee_name, new_name, actor, at)
+            if body.priority and body.priority != row.priority:
+                conn.execute(tickets.update().where(tickets.c.id == number).values(priority=body.priority))
+                log_event(conn, number, "priority", row.priority, body.priority, actor, at)
+            if body.status:
+                apply_status(conn, row, body.status, actor, at)
+        return get_ticket(number)
 
     return app
 

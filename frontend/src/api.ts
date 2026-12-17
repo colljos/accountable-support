@@ -124,3 +124,47 @@ export function createTicket(input: NewTicketInput): Promise<Ticket> {
     body: JSON.stringify(input),
   });
 }
+
+export type TimelineItem =
+  | { type: "customer" | "reply" | "note"; id: string; author: string; body: string; created_at: string }
+  | {
+      type: "change";
+      id: string;
+      field: "status" | "priority" | "assignee";
+      old_value: string | null;
+      new_value: string | null;
+      actor: string | null;
+      created_at: string;
+    };
+
+export interface TicketDetail extends Ticket {
+  timeline: TimelineItem[];
+}
+
+export type MessageKind = "reply" | "note" | "customer";
+
+export interface TicketChanges {
+  status?: Status;
+  priority?: Priority;
+  assignee_id?: number | null;
+}
+
+export function getTicket(number: number | string): Promise<TicketDetail> {
+  return request<TicketDetail>(`/api/tickets/${number}`);
+}
+
+export function addMessage(number: number, kind: MessageKind, body: string): Promise<TicketDetail> {
+  return request<TicketDetail>(`/api/tickets/${number}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, body }),
+  });
+}
+
+export function updateTicket(number: number, changes: TicketChanges): Promise<TicketDetail> {
+  return request<TicketDetail>(`/api/tickets/${number}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+}
